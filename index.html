@@ -242,11 +242,6 @@ nav{background:color-mix(in srgb,var(--card) 78%,transparent)}
 <h1 class="ttl">Altro</h1>
 <div class="lbl"><span>Scadenze</span><b id="sCount"></b></div>
 <div id="sList"></div>
-<div class="lbl"><span>Notifiche</span><b id="nState"></b></div>
-<div class="card"><p class="note" style="margin-top:0">Ti avvisa a ogni orario del piano: pesata, pasti, palestra, routine. Funziona solo se apri l'app dall'icona sulla Home.</p>
-<button class="btn" id="nOn">Attiva notifiche</button>
-<button class="ghost" id="nCopy" style="margin-top:10px;width:100%" hidden>Copia codice notifiche</button>
-<div class="msg" id="nMsg"></div></div>
 <div class="lbl"><span>I tuoi dati</span><b>salvati su questo iPhone</b></div>
 <div class="card"><p class="note" style="margin-top:0">Per il check-in premi "Copia per Claude" e incolla il testo nella chat. Fai un backup ogni tanto: se cancelli l'app dalla Home, i dati si perdono.</p>
 <button class="btn" id="xClaude">Copia per Claude</button>
@@ -593,20 +588,7 @@ $('xClaude').onclick=()=>copy(forClaude(),'Copiato: incollalo nella chat con Cla
 $('xBk').onclick=()=>copy(JSON.stringify(D),'Backup copiato: salvalo in Note.');
 $('xRs').onclick=()=>{$('xBox').hidden=!$('xBox').hidden;$('xTa').value='';$('xTa').placeholder='Incolla qui il backup';$('xTa').focus()};
 $('xGo').onclick=()=>{try{const x=JSON.parse($('xTa').value);if(!x||!x.giorni)throw 0;Object.keys(D).forEach(k=>D[k]=x[k]||{});save();renderAll();$('xMsg').textContent='Backup ripristinato.';$('xBox').hidden=true}catch(e){$('xMsg').textContent='Testo non valido: incolla il backup completo.'}};
-const VAPID='BKMX9_Cpnn3wvYtgZowUOAZT0hpRITbADj1isrUQMpX9ELCv6KKDQ3fJ-kcXfgmqy_ei0QRku-K-8IPFExGRX38';
-function b64u(x){const p='='.repeat((4-x.length%4)%4),b=atob((x+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
-const standalone=()=>window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-async function nRefresh(){const ok='Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
-  if(!standalone()){$('nState').textContent='apri dall\'icona';$('nOn').disabled=true;$('nMsg').textContent='Aggiungi l\'app alla schermata Home e aprila da lì.';return}
-  if(!ok){$('nState').textContent='non supportate';$('nOn').disabled=true;$('nMsg').textContent='Serve iOS 16.4 o successivo.';return}
-  const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();
-  $('nState').textContent=sub?'attive':'spente';$('nOn').textContent=sub?'Notifiche attive':'Attiva notifiche';$('nCopy').hidden=!sub}
-$('nOn').onclick=async()=>{try{const p=await Notification.requestPermission();if(p!=='granted'){$('nMsg').textContent='Permesso negato: Impostazioni > Notifiche > Monitoraggio.';return}
-  const r=await navigator.serviceWorker.ready;let sub=await r.pushManager.getSubscription();if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
-  await nRefresh();copy(JSON.stringify(sub),'Codice copiato: incollalo nella chat con Claude.');$('nMsg').textContent='Incolla il codice nella chat con Claude (se non si è copiato, lo trovi sotto in I tuoi dati).'}catch(e){$('nMsg').textContent='Errore: '+e.message}};
-$('nCopy').onclick=async()=>{const r=await navigator.serviceWorker.ready,sub=await r.pushManager.getSubscription();if(sub)copy(JSON.stringify(sub),'Codice copiato: incollalo nella chat con Claude.')};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-nRefresh().catch(()=>{});
 let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();dirty.peso=0;aDay=null;cDay=null}renderOggi()},60000);
 
 }
